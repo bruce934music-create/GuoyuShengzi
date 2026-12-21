@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>國語生字學習站 · 二年級上學期</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(160deg,#fff7e6,#e8f6ff);color:#243b53;min-height:100vh}
+header{padding:26px 20px 4px;text-align:center}h1{margin:0;font-size:32px;letter-spacing:2px}
+.sub{color:#627d98;margin-top:8px}.badge{display:inline-block;background:#fff3cd;border:1px solid #f0b429;border-radius:999px;padding:4px 14px;font-size:13px;margin-top:10px;line-height:1.6}
+.bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px 16px 2px;align-items:center;max-width:1000px;margin:0 auto}
+.bar .label{color:#627d98;font-size:14px}
+button{border:2px solid #bcccdc;background:#fff;border-radius:999px;padding:7px 16px;font-size:15px;cursor:pointer;color:#243b53}
+button.on{background:#2680c2;color:#fff;border-color:#2680c2}
+.lessonTitle{text-align:center;font-size:22px;margin:16px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:14px;max-width:900px;margin:0 auto;padding:16px 20px}
+.card{background:#fff;border-radius:20px;padding:20px 8px 14px;text-align:center;box-shadow:0 6px 18px rgba(36,59,83,.10);cursor:pointer;position:relative;border:3px solid transparent}
+.card:hover{transform:translateY(-3px)}.card.sel{border-color:#2680c2}.card.hard{border-color:#f0b429}
+.zi{font-size:64px;line-height:1.15;font-weight:700}.zy{color:#b7791f;font-size:13px;margin-top:4px}
+.mark{position:absolute;top:8px;right:10px;font-size:20px;display:none}.card.hard .mark{display:block}
+.rec{max-width:900px;margin:0 auto;padding:0 20px;text-align:center;color:#486581;line-height:1.8}
+.panel{max-width:900px;margin:16px auto;background:#fff;border-radius:20px;padding:18px 24px;box-shadow:0 6px 18px rgba(36,59,83,.10)}
+.panel h2{margin:0 0 6px;font-size:24px}.panel p{margin:6px 0;color:#486581;line-height:1.7}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.note{max-width:900px;margin:0 auto 36px;padding:0 20px;color:#829ab1;font-size:13px;line-height:1.8;text-align:center}
+.empty{max-width:900px;margin:0 auto;padding:10px 20px;text-align:center;color:#627d98}
+.sheet{display:none}
+@media print{.bar,.actions,.note,.panel,header .badge,.rec{display:none}body{background:#fff}.grid{display:none}.sheet{display:block;padding:20px}
+.sheet h2{text-align:center}.row{display:flex;gap:8px;margin:12px 0;align-items:center;justify-content:center}
+.cell{width:60px;height:60px;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-size:38px;color:#ccc}
+.cell.first{color:#243b53}}
+</style></head><body>
+<header><h1>🌟 國語生字學習站</h1>
+<div class="sub">二年級上學期 · 康軒／翰林／南一（115 學年度）</div>
+<div class="badge">第一版：36 課生字已核對上線；注音待逐字核對、課文導讀連結待核對，尚未顯示</div></header>
+<div class="bar" id="publishers"><span class="label">版本</span></div>
+<div class="bar" id="lessons"><span class="label">課次</span></div>
+<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
+<h2 class="lessonTitle" id="lessonTitle"></h2>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" hidden>這一課還沒有標記「還不熟」的字，點字卡後按 ⭐ 標起來。</div>
+<p class="rec" id="rec"></p>
+<div class="panel"><h2 id="title">點一張字卡試試</h2>
+<p id="detail">點字卡會唸出這個字；「還不熟」會存在這台裝置，下次打開還在。</p>
+<p>注音：待逐字核對後顯示（不先用未核對資料充數）。筆順：待授權形式確認後接入。</p>
+<div class="actions"><button id="speak">🔊 再唸一次</button><button id="hard">⭐ 還不熟</button></div></div>
+<div class="sheet" id="sheet"></div>
+<p class="note">課次與生字資料來源：教育部教育百科生字詞彙表（115 學年度二上，2026-12-19 逐課核對）；課本語詞／例句／插圖／課文原文未收錄。公開非商業學習用途。教育部辭典與筆順資料接入時將標示授權（CC BY-ND／CC BY-NC-ND 3.0 臺灣版）且不改作條目。</p>
+<script>
+const DATA={"康軒": [["新學年新希望", "年希望坐位本淡書老師以為故用力只現還", "聲矮"], ["一起做早餐", "全蛋煎圓番茄切輪司夾吐中方城堡接畫臉", "餐醬"], ["走過小巷", "巷叔貓屋捧蝴蝶忙娶娘黃筆打扮樣越美麗", "牆模"], ["運動會", "運動飄熱鬧舞哇往容步汗腳協聲河氣最可", "賽拔"], ["坐竹籃船", "竹籃鄉南暑假帶等跨划吹邊叫原近捕活識", "碗轉"], ["小鎮的柿餅節", "鎮餅節因此進排遠色愛月乾甜客買親如意", "柿埔"], ["國王的新衣裳", "衣胖針簡單聰明臣敢東西直棒街滿眼哪思", "裳慌"], ["「聰明」的小熊", "渴烏喝瓶法森林物旅行午裝許石難忘哈但", "熊鴉"], ["大象有多重?", "象操粗腿柱砍幾部搖沖首牽沉少沿然紀竟", "曹秤"], ["新年快樂", "雪梨夜卻冷冬臺季相反煙火待雖春貨期飯", "灣綻"], ["遠方來的黑皮", "皮具飛者洋寒北嘴伸飽沙急服站翅膀充念", "戴扁"], ["我愛冬天", "灰涼牠鼓絡欣發居冒冰圍咪幸團聚愉鍋妙", "聊"]], "翰林": [["我的心情", "候颳冷躲閃電難烏雲密布盆充滿放晴現虹", "傾麗"], ["彩色的天空", "老師新希望卻始緊因為知道怎消失習最掛", "轉熟辦舞"], ["國王做新衣", "國王喜歡穿只件點改領越設計發方法分享", "臣袖驚讓"], ["水草下的呱呱", "呱聞聲猜蛙別靠近抓如果乖腦袋瓜證明頂", "影蝦蟆擔"], ["沙灘上的畫", "沙灘海邊退遠螃蟹愛注夕腳丫橫留印挖麗", ""], ["草叢裡的星星", "月奶晚飯散屋竹林頭溪旁暗眼睛那聚成顆", "叢盡"], ["不一樣的美食", "樣食郊活奇筒香味便當盒客清節保平安南", "祖艾粄捲"], ["美食分享日", "介圓形白紙米變軟搶材蝦線各種菜接聽更", "紹舉"], ["好味道", "黃沖澡蘿蔔哪粒熱浴蒸胖名苔蛋蔬通細淡", "黏飄"], ["加加減減", "減表讀認識謎答搖百嘴哥數題趕突異口對", "嘟"], ["奇怪的門", "怪門扇立刻閒馬闖耳主播報力竟巴東西底", "慌仔擠妖"], ["詠鵝", "念曲項浮掌撥波詩作首指伸脖身體隻倒肚", "詠鵝歲翻"]], "南一": [["打招呼", "呼白雲柔前游噴美麗柱試吸用力哇又第功", ""], ["爬梯子", "爬梯紙條線像身生迫及待站沿頂格哪才最", ""], ["勇氣樹", "勇教室棵葉克服害怕努完事倒時黑低聲故", "跌騎"], ["一天的時間", "塊圓形芝麻餅咬飯做課洗澡拾整包遊戲剩", ""], ["小書蟲", "蟲森動物王坐午停座急百科全原從此管種", "橋圖館"], ["從自己開始", "自己沙撿垃圾眼膠對牠安吧如該留便減少", "灘塑"], ["等兔子來撞樹", "等兔撞農夫夏剛趕路幸運以耕守夜晚北搖", ""], ["角和腳", "角腳渴鹿喝影意卻獅追被枝掙脫速度直救", "瘦嚇"], ["赤腳國王", "赤國熱宮涼踩毯暖馬壞難定更隨主法於舒", "燙蹺"], ["去農場玩", "群靜抬非趣近堆棉遠景忽聽揮慢依捨放假", ""], ["幸福湯圓", "湯今至妹升陽因期盯米團粉南黃真呵接牛", "糯變"], ["到野外上課", "野本模型蜜蜂蝴蝶飛活圖筆料湖調迷逛兒", "盤"]]};
+let publisher="康軒",lessonIdx=0,onlyHard=false,curChar=null;
+const hardSet=new Set(JSON.parse(localStorage.getItem("guoyu-hard-v1")||"[]"));
+const $=id=>document.getElementById(id);
+function saveHard(){localStorage.setItem("guoyu-hard-v1",JSON.stringify([...hardSet]))}
+function speak(ch){try{const u=new SpeechSynthesisUtterance(ch);u.lang="zh-TW";u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function renderBar(el,items,current,onPick){el.querySelectorAll("button").forEach(b=>b.remove());
+ items.forEach((name,i)=>{const b=document.createElement("button");b.textContent=name;if(i===current)b.className="on";b.onclick=()=>onPick(i);el.appendChild(b)})}
+function render(){
+ const pubs=Object.keys(DATA);
+ renderBar($("publishers"),pubs,pubs.indexOf(publisher),i=>{publisher=pubs[i];lessonIdx=0;curChar=null;render()});
+ renderBar($("lessons"),DATA[publisher].map((l,i)=>(i+1)+". "+l[0]),lessonIdx,i=>{lessonIdx=i;curChar=null;render()});
+ const [name,chars,rec]=DATA[publisher][lessonIdx];
+ $("lessonTitle").textContent=publisher+" 第"+(lessonIdx+1)+"課「"+name+"」";
+ $("onlyHard").className=onlyHard?"on":"";
+ const list=[...chars].filter(ch=>!onlyHard||hardSet.has(publisher+lessonIdx+ch));
+ $("grid").innerHTML="";$("empty").hidden=list.length>0;
+ list.forEach(ch=>{const key=publisher+lessonIdx+ch;const c=document.createElement("div");
+  c.className="card"+(hardSet.has(key)?" hard":"")+(ch===curChar?" sel":"");
+  c.innerHTML='<div class="mark">⭐</div><div class="zi">'+ch+'</div><div class="zy">注音待核對</div>';
+  c.onclick=()=>{curChar=ch;$("title").textContent=ch;$("detail").textContent="點「還不熟」把這個字標起來，之後可以只複習標記的字。";render();speak(ch)};
+  $("grid").appendChild(c)});
+ $("rec").textContent=rec?("認讀字："+[...rec].join("、")):"";
+ $("sheet").innerHTML="<h2>"+publisher+" 第"+(lessonIdx+1)+"課「"+name+"」生字練習</h2>"+
+  [...chars].map(ch=>'<div class="row"><div class="cell first">'+ch+'</div><div class="cell">'+ch+'</div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>').join("");
+}
+$("onlyHard").onclick=()=>{onlyHard=!onlyHard;render()};
+$("speak").onclick=()=>{if(curChar)speak(curChar)};
+$("hard").onclick=()=>{if(!curChar)return;const key=publisher+lessonIdx+curChar;
+ hardSet.has(key)?hardSet.delete(key):hardSet.add(key);saveHard();render()};
+render();
+</script></body></html>
