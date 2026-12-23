@@ -27,6 +27,16 @@ button.on{background:#2680c2;color:#fff;border-color:#2680c2}
 .guide .src{color:#627d98;font-size:13px}
 .guide .pending{color:#829ab1}
 .sheet{display:none}
+#quiz{display:none;max-width:640px;margin:0 auto;padding:28px 20px 48px;text-align:center}
+body.quizzing>*{display:none!important}
+body.quizzing>#quiz{display:block!important}
+.qzy{font-size:84px;font-weight:700;letter-spacing:4px;color:#b7791f;line-height:1.2;margin:10px 0}
+.qprog{color:#627d98;font-size:15px}
+#qcanvas{background:#fff;border:3px solid #bcccdc;border-radius:16px;touch-action:none;max-width:100%}
+.qans{font-size:96px;font-weight:700;line-height:1.2;margin:8px 0}
+.qbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.qbtns button{font-size:17px;padding:10px 22px}
+.qnote{color:#627d98;line-height:1.8}
 @media print{.bar,.actions,.note,.panel,header .badge,.rec,.guide{display:none}body{background:#fff}.grid{display:none}.sheet{display:block;padding:20px}
 .sheet h2{text-align:center}.row{display:flex;gap:8px;margin:12px 0;align-items:center;justify-content:center}
 .cell{width:60px;height:60px;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-size:38px;color:#ccc}
@@ -34,10 +44,10 @@ button.on{background:#2680c2;color:#fff;border-color:#2680c2}
 </style></head><body>
 <header><h1>🌟 國語生字學習站</h1>
 <div class="sub">二年級上學期 · 康軒／翰林／南一（115 學年度）</div>
-<div class="badge">第一版：36 課生字已核對上線；南一第 1–12 課注音已核對顯示；課文導讀已上 14 課（南一 8 課、翰林 6 課），其餘 22 課待補</div></header>
+<div class="badge">36 課生字已核對上線；南一第 1–12 課注音已核對顯示，生字測驗先開放南一版（只給注音、全畫面不顯示國字，寫完才揭曉）；課文導讀已上 14 課（南一 8 課、翰林 6 課），其餘 22 課待補</div></header>
 <div class="bar" id="publishers"><span class="label">版本</span></div>
 <div class="bar" id="lessons"><span class="label">課次</span></div>
-<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
+<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
 <h2 class="lessonTitle" id="lessonTitle"></h2>
 <div class="guide" id="guide"></div>
 <div class="grid" id="grid"></div>
@@ -49,6 +59,22 @@ button.on{background:#2680c2;color:#fff;border-color:#2680c2}
 <div class="actions"><button id="speak">🔊 再唸一次</button><button id="hard">⭐ 還不熟</button></div></div>
 <div class="sheet" id="sheet"></div>
 <p class="note">課次與生字資料來源：教育部教育百科生字詞彙表（115 學年度二上，2026-12-19 逐課核對）；課本語詞／例句／插圖／課文原文未收錄。公開非商業學習用途。南一第 1–12 課注音逐字核對自教育部《國語小字典》／《國語辭典簡編本》（2026-12-21；「種」ㄓㄨㄥˋ、「更」ㄍㄥˋ依李賀 2026-12-22 定音）；課文導讀影片資料來源：教育部（教育部教育大市集，2026-12-22 逐課核對 14 課共 46 支分段影片，其餘 22 課待補）；教育部辭典與筆順資料接入時將標示授權（CC BY-ND／CC BY-NC-ND 3.0 臺灣版）且不改作條目。</p>
+<section id="quiz" aria-label="生字測驗">
+<div class="qprog" id="qprog"></div>
+<div id="qmain">
+<p class="qnote">看注音，在格子裡寫出這個字。寫好再按「看答案」，答案揭曉前畫面上不會出現國字。</p>
+<div class="qzy" id="qzy"></div>
+<canvas id="qcanvas" width="320" height="320"></canvas>
+<div class="qans" id="qans" hidden></div>
+<div class="qbtns" id="qbtns"></div>
+</div>
+<div id="qdone" hidden>
+<div class="qans">🎉</div>
+<p class="qnote" id="qsummary"></p>
+<div class="qbtns"><button id="qagain">再測一次</button><button id="qexit2">回到生字表</button></div>
+</div>
+<div class="qbtns"><button id="qclear">清除筆跡</button><button id="qexit">離開測驗</button></div>
+</section>
 <script>
 const DATA={"康軒": [["新學年新希望", "年希望坐位本淡書老師以為故用力只現還", "聲矮"], ["一起做早餐", "全蛋煎圓番茄切輪司夾吐中方城堡接畫臉", "餐醬"], ["走過小巷", "巷叔貓屋捧蝴蝶忙娶娘黃筆打扮樣越美麗", "牆模"], ["運動會", "運動飄熱鬧舞哇往容步汗腳協聲河氣最可", "賽拔"], ["坐竹籃船", "竹籃鄉南暑假帶等跨划吹邊叫原近捕活識", "碗轉"], ["小鎮的柿餅節", "鎮餅節因此進排遠色愛月乾甜客買親如意", "柿埔"], ["國王的新衣裳", "衣胖針簡單聰明臣敢東西直棒街滿眼哪思", "裳慌"], ["「聰明」的小熊", "渴烏喝瓶法森林物旅行午裝許石難忘哈但", "熊鴉"], ["大象有多重?", "象操粗腿柱砍幾部搖沖首牽沉少沿然紀竟", "曹秤"], ["新年快樂", "雪梨夜卻冷冬臺季相反煙火待雖春貨期飯", "灣綻"], ["遠方來的黑皮", "皮具飛者洋寒北嘴伸飽沙急服站翅膀充念", "戴扁"], ["我愛冬天", "灰涼牠鼓絡欣發居冒冰圍咪幸團聚愉鍋妙", "聊"]], "翰林": [["我的心情", "候颳冷躲閃電難烏雲密布盆充滿放晴現虹", "傾麗"], ["彩色的天空", "老師新希望卻始緊因為知道怎消失習最掛", "轉熟辦舞"], ["國王做新衣", "國王喜歡穿只件點改領越設計發方法分享", "臣袖驚讓"], ["水草下的呱呱", "呱聞聲猜蛙別靠近抓如果乖腦袋瓜證明頂", "影蝦蟆擔"], ["沙灘上的畫", "沙灘海邊退遠螃蟹愛注夕腳丫橫留印挖麗", ""], ["草叢裡的星星", "月奶晚飯散屋竹林頭溪旁暗眼睛那聚成顆", "叢盡"], ["不一樣的美食", "樣食郊活奇筒香味便當盒客清節保平安南", "祖艾粄捲"], ["美食分享日", "介圓形白紙米變軟搶材蝦線各種菜接聽更", "紹舉"], ["好味道", "黃沖澡蘿蔔哪粒熱浴蒸胖名苔蛋蔬通細淡", "黏飄"], ["加加減減", "減表讀認識謎答搖百嘴哥數題趕突異口對", "嘟"], ["奇怪的門", "怪門扇立刻閒馬闖耳主播報力竟巴東西底", "慌仔擠妖"], ["詠鵝", "念曲項浮掌撥波詩作首指伸脖身體隻倒肚", "詠鵝歲翻"]], "南一": [["打招呼", "呼白雲柔前游噴美麗柱試吸用力哇又第功", ""], ["爬梯子", "爬梯紙條線像身生迫及待站沿頂格哪才最", ""], ["勇氣樹", "勇教室棵葉克服害怕努完事倒時黑低聲故", "跌騎"], ["一天的時間", "塊圓形芝麻餅咬飯做課洗澡拾整包遊戲剩", ""], ["小書蟲", "蟲森動物王坐午停座急百科全原從此管種", "橋圖館"], ["從自己開始", "自己沙撿垃圾眼膠對牠安吧如該留便減少", "灘塑"], ["等兔子來撞樹", "等兔撞農夫夏剛趕路幸運以耕守夜晚北搖", ""], ["角和腳", "角腳渴鹿喝影意卻獅追被枝掙脫速度直救", "瘦嚇"], ["赤腳國王", "赤國熱宮涼踩毯暖馬壞難定更隨主法於舒", "燙蹺"], ["去農場玩", "群靜抬非趣近堆棉遠景忽聽揮慢依捨放假", ""], ["幸福湯圓", "湯今至妹升陽因期盯米團粉南黃真呵接牛", "糯變"], ["到野外上課", "野本模型蜜蜂蝴蝶飛活圖筆料湖調迷逛兒", "盤"]]};
 const ZY={"南一":[["ㄏㄨ","ㄅㄞˊ","ㄩㄣˊ","ㄖㄡˊ","ㄑㄧㄢˊ","ㄧㄡˊ","ㄆㄣ","ㄇㄟˇ","ㄌㄧˋ","ㄓㄨˋ","ㄕˋ","ㄒㄧ","ㄩㄥˋ","ㄌㄧˋ","ㄨㄚ","ㄧㄡˋ","ㄉㄧˋ","ㄍㄨㄥ"],["ㄆㄚˊ","ㄊㄧ","ㄓˇ","ㄊㄧㄠˊ","ㄒㄧㄢˋ","ㄒㄧㄤˋ","ㄕㄣ","ㄕㄥ","ㄆㄛˋ","ㄐㄧˊ","ㄉㄞˋ","ㄓㄢˋ","ㄧㄢˊ","ㄉㄧㄥˇ","ㄍㄜˊ","ㄋㄚˇ","ㄘㄞˊ","ㄗㄨㄟˋ"],["ㄩㄥˇ","ㄐㄧㄠˋ","ㄕˋ","ㄎㄜ","ㄧㄝˋ","ㄎㄜˋ","ㄈㄨˊ","ㄏㄞˋ","ㄆㄚˋ","ㄋㄨˇ","ㄨㄢˊ","ㄕˋ","ㄉㄠˇ","ㄕˊ","ㄏㄟ","ㄉㄧ","ㄕㄥ","ㄍㄨˋ"],["ㄎㄨㄞˋ","ㄩㄢˊ","ㄒㄧㄥˊ","ㄓ","ㄇㄚˊ","ㄅㄧㄥˇ","ㄧㄠˇ","ㄈㄢˋ","ㄗㄨㄛˋ","ㄎㄜˋ","ㄒㄧˇ","ㄗㄠˇ","ㄕˊ","ㄓㄥˇ","ㄅㄠ","ㄧㄡˊ","ㄒㄧˋ","ㄕㄥˋ"],["ㄔㄨㄥˊ","ㄙㄣ","ㄉㄨㄥˋ","ㄨˋ","ㄨㄤˊ","ㄗㄨㄛˋ","ㄨˇ","ㄊㄧㄥˊ","ㄗㄨㄛˋ","ㄐㄧˊ","ㄅㄞˇ","ㄎㄜ","ㄑㄩㄢˊ","ㄩㄢˊ","ㄘㄨㄥˊ","ㄘˇ","ㄍㄨㄢˇ","ㄓㄨㄥˋ"],["ㄗˋ","ㄐㄧˇ","ㄕㄚ","ㄐㄧㄢˇ","ㄌㄜˋ","ㄙㄜˋ","ㄧㄢˇ","ㄐㄧㄠ","ㄉㄨㄟˋ","ㄊㄚ","ㄢ","˙ㄅㄚ","ㄖㄨˊ","ㄍㄞ","ㄌㄧㄡˊ","ㄅㄧㄢˋ","ㄐㄧㄢˇ","ㄕㄠˇ"],["ㄉㄥˇ","ㄊㄨˋ","ㄓㄨㄤˋ","ㄋㄨㄥˊ","ㄈㄨ","ㄒㄧㄚˋ","ㄍㄤ","ㄍㄢˇ","ㄌㄨˋ","ㄒㄧㄥˋ","ㄩㄣˋ","ㄧˇ","ㄍㄥ","ㄕㄡˇ","ㄧㄝˋ","ㄨㄢˇ","ㄅㄟˇ","ㄧㄠˊ"],["ㄐㄧㄠˇ","ㄐㄧㄠˇ","ㄎㄜˇ","ㄌㄨˋ","ㄏㄜ","ㄧㄥˇ","ㄧˋ","ㄑㄩㄝˋ","ㄕ","ㄓㄨㄟ","ㄅㄟˋ","ㄓ","ㄓㄥ","ㄊㄨㄛ","ㄙㄨˋ","ㄉㄨˋ","ㄓˊ","ㄐㄧㄡˋ"],["ㄔˋ","ㄍㄨㄛˊ","ㄖㄜˋ","ㄍㄨㄥ","ㄌㄧㄤˊ","ㄘㄞˇ","ㄊㄢˇ","ㄋㄨㄢˇ","ㄇㄚˇ","ㄏㄨㄞˋ","ㄋㄢˊ","ㄉㄧㄥˋ","ㄍㄥˋ","ㄙㄨㄟˊ","ㄓㄨˇ","ㄈㄚˇ","ㄩˊ","ㄕㄨ"],["ㄑㄩㄣˊ","ㄐㄧㄥˋ","ㄊㄞˊ","ㄈㄟ","ㄑㄩˋ","ㄐㄧㄣˋ","ㄉㄨㄟ","ㄇㄧㄢˊ","ㄩㄢˇ","ㄐㄧㄥˇ","ㄏㄨ","ㄊㄧㄥ","ㄏㄨㄟ","ㄇㄢˋ","ㄧ","ㄕㄜˇ","ㄈㄤˋ","ㄐㄧㄚˋ"],["ㄊㄤ","ㄐㄧㄣ","ㄓˋ","ㄇㄟˋ","ㄕㄥ","ㄧㄤˊ","ㄧㄣ","ㄑㄧˊ","ㄉㄧㄥ","ㄇㄧˇ","ㄊㄨㄢˊ","ㄈㄣˇ","ㄋㄢˊ","ㄏㄨㄤˊ","ㄓㄣ","ㄏㄜ","ㄐㄧㄝ","ㄋㄧㄡˊ"],["ㄧㄝˇ","ㄅㄣˇ","ㄇㄛˊ","ㄒㄧㄥˊ","ㄇㄧˋ","ㄈㄥ","ㄏㄨˊ","ㄉㄧㄝˊ","ㄈㄟ","ㄏㄨㄛˊ","ㄊㄨˊ","ㄅㄧˇ","ㄌㄧㄠˋ","ㄏㄨˊ","ㄊㄧㄠˊ","ㄇㄧˊ","ㄍㄨㄤˋ","ㄦˊ（兒童義）"]]}; // 南一第1–12課已逐字核對（A-HO 2026-12-21）；「種」ㄓㄨㄥˋ、「更」ㄍㄥˋ依李賀定音，「兒」ㄦˊ註明取兒童義，「調」ㄊㄧㄠˊ依補件更正；沒有的課顯示「注音待核對」，不充數
@@ -84,5 +110,49 @@ $("onlyHard").onclick=()=>{onlyHard=!onlyHard;render()};
 $("speak").onclick=()=>{if(curChar)speak(curChar)};
 $("hard").onclick=()=>{if(!curChar)return;const key=publisher+lessonIdx+curChar;
  hardSet.has(key)?hardSet.delete(key):hardSet.add(key);saveHard();render()};
+// 生字測驗（先南一版）：只給注音；測驗中隱藏整個生字表畫面（含標題、課名、字卡、說明），
+// 分頁標題改為「生字測驗」，注音去掉括號註解（例如「兒」的註解本身含國字），
+// 書寫區只有空白格線、沒有淡色底圖；國字只在按「看答案」後出現。
+let quiz=null;const origTitle=document.title;
+function qZy(zy){return zy.replace(/（[^）]*）/g,"")}
+function qDrawGrid(){const c=$("qcanvas"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ x.strokeStyle="#d9e2ec";x.lineWidth=2;x.setLineDash([8,8]);x.beginPath();
+ x.moveTo(c.width/2,0);x.lineTo(c.width/2,c.height);x.moveTo(0,c.height/2);x.lineTo(c.width,c.height/2);
+ x.moveTo(0,0);x.lineTo(c.width,c.height);x.moveTo(c.width,0);x.lineTo(0,c.height);x.stroke();x.setLineDash([])}
+let qDrawing=false,qLast=null;
+$("qcanvas").addEventListener("pointerdown",e=>{qDrawing=true;const r=e.target.getBoundingClientRect();
+ qLast=[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height];e.target.setPointerCapture(e.pointerId)});
+$("qcanvas").addEventListener("pointermove",e=>{if(!qDrawing)return;const r=e.target.getBoundingClientRect();
+ const p=[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height];
+ const x=e.target.getContext("2d");x.strokeStyle="#243b53";x.lineWidth=7;x.lineCap="round";
+ x.beginPath();x.moveTo(qLast[0],qLast[1]);x.lineTo(p[0],p[1]);x.stroke();qLast=p});
+["pointerup","pointercancel"].forEach(ev=>$("qcanvas").addEventListener(ev,()=>qDrawing=false));
+function qBtns(list){$("qbtns").innerHTML="";list.forEach(([label,fn])=>{const b=document.createElement("button");
+ b.textContent=label;b.onclick=fn;$("qbtns").appendChild(b)})}
+function qShow(){const q=quiz,item=q.items[q.i];
+ $("qdone").hidden=true;$("qmain").hidden=false;$("qans").hidden=true;$("qcanvas").hidden=false;
+ $("qprog").textContent="南一 第"+(q.lesson+1)+"課生字測驗 · 第 "+(q.i+1)+" / "+q.items.length+" 題";
+ $("qzy").textContent=qZy(item.zy);qDrawGrid();
+ qBtns([["我寫好了，看答案",qReveal],["跳過這題",()=>{q.missed.push(item.ch);qNext()}]])}
+function qReveal(){const q=quiz,item=q.items[q.i];
+ $("qans").textContent=item.ch;$("qans").hidden=false;speak(item.ch);
+ qBtns([["✅ 我寫對了",()=>{q.right++;qNext()}],
+        ["⭐ 還不熟，標起來",()=>{hardSet.add("南一"+q.lesson+item.ch);saveHard();q.missed.push(item.ch);qNext()}]])}
+function qNext(){quiz.i++;if(quiz.i>=quiz.items.length){qFinish()}else{qShow()}}
+function qFinish(){const q=quiz;$("qmain").hidden=true;$("qdone").hidden=false;
+ $("qprog").textContent="南一 第"+(q.lesson+1)+"課生字測驗完成";
+ $("qsummary").textContent="這一課共 "+q.items.length+" 個字，你寫對 "+q.right+" 個。"+
+  (q.missed.length?("還不熟的字："+q.missed.join("、")+"（已標 ⭐，可在生字表用「只看還不熟」複習）"):"全部都寫對了，太厲害了！")}
+function qStart(){const lesson=(publisher==="南一")?lessonIdx:0;
+ const chars=[...DATA["南一"][lesson][1]];
+ const items=chars.map((ch,idx)=>({ch,zy:ZY["南一"][lesson][idx]}));
+ for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+ quiz={lesson,items,i:0,right:0,missed:[]};
+ document.body.classList.add("quizzing");document.title="生字測驗";qShow()}
+function qExit(){if(quiz)lessonIdx=quiz.lesson;quiz=null;document.body.classList.remove("quizzing");document.title=origTitle;
+ publisher="南一";render()}
+$("startQuiz").onclick=qStart;
+$("qclear").onclick=()=>{if(quiz)qDrawGrid()};
+$("qexit").onclick=qExit;$("qexit2").onclick=qExit;$("qagain").onclick=qStart;
 render();
 </script></body></html>
