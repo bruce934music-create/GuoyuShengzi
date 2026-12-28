@@ -41,13 +41,28 @@ body.quizzing>#quiz{display:block!important}
 .sheet h2{text-align:center}.row{display:flex;gap:8px;margin:12px 0;align-items:center;justify-content:center}
 .cell{width:60px;height:60px;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-size:38px;color:#ccc}
 .cell.first{color:#243b53}}
+
+#bquiz{display:none;max-width:640px;margin:0 auto;padding:28px 20px 48px;text-align:center}
+body.bquizzing>*{display:none!important}
+body.bquizzing>#bquiz{display:block!important}
+.bmode{display:inline-block;background:#e8f6ff;border:2px solid #2680c2;color:#186faf;border-radius:999px;padding:4px 16px;font-size:16px;font-weight:700}
+.bchar{font-size:110px;font-weight:700;line-height:1.15;margin:6px 0 0}
+.bzy{font-size:34px;font-weight:700;letter-spacing:3px;color:#b7791f;margin:2px 0 14px}
+.bopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto}
+.bopts button{font-size:27px;font-weight:700;padding:16px 8px;min-height:72px;border-radius:18px;line-height:1.3}
+.bopts button.right{background:#d3f8df;border-color:#2f9e44}
+.bopts button.wrong{background:#ffe3e3;border-color:#e03131}
+.bopts button:disabled{opacity:1;cursor:default}
+.bexplain{font-size:21px;line-height:1.7;margin:16px auto 0;max-width:520px;min-height:36px}
+.bsrc{color:#829ab1;font-size:13px;line-height:1.8;margin-top:26px}
+@media(max-width:480px){.bopts{grid-template-columns:1fr 1fr;gap:10px}.bopts button{font-size:23px;min-height:66px}.bchar{font-size:92px}}
 </style></head><body>
 <header><h1>🌟 國語生字學習站</h1>
 <div class="sub">二年級上學期 · 南一／康軒／翰林（115 學年度）</div>
 <div class="badge">36 課生字已核對上線；南一第 1–12 課注音已核對顯示，生字測驗先開放南一版（只給注音、全畫面不顯示國字，寫完才揭曉）；課文導讀已上 14 課（南一 8 課、翰林 6 課），其餘 22 課待補</div></header>
 <div class="bar" id="publishers"><span class="label">版本</span></div>
 <div class="bar" id="lessons"><span class="label">課次</span></div>
-<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
+<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button id="startBushou">🧩 部首測驗（南一）</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
 <h2 class="lessonTitle" id="lessonTitle"></h2>
 <div class="guide" id="guide"></div>
 <div class="grid" id="grid"></div>
@@ -74,6 +89,26 @@ body.quizzing>#quiz{display:block!important}
 <div class="qbtns"><button id="qagain">再測一次</button><button id="qexit2">回到生字表</button></div>
 </div>
 <div class="qbtns"><button id="qclear">清除筆跡</button><button id="qexit">離開測驗</button></div>
+</section>
+
+<section id="bquiz" aria-label="部首測驗">
+<div><span class="bmode">🧩 部首測驗（南一）· 看國字，選部首</span></div>
+<div class="qprog" id="bprog" style="margin-top:10px"></div>
+<div id="bmain">
+<p class="qnote">這是部首測驗：題目會顯示國字，請選出這個字的部首。<br>（和「生字測驗」不同：生字測驗只給注音、要自己寫出國字。）</p>
+<div class="bchar" id="bchar"></div>
+<div class="bzy" id="bzy"></div>
+<div class="bopts" id="bopts"></div>
+<p class="bexplain" id="bexplain" aria-live="polite"></p>
+<div class="qbtns" id="bbtns"></div>
+</div>
+<div id="bdone" hidden>
+<div class="qans">🎉</div>
+<p class="qnote" id="bsummary"></p>
+<div class="qbtns"><button id="bagain">再測一次</button><button id="bexit2">回到生字表</button></div>
+</div>
+<div class="qbtns"><button id="bexit">離開部首測驗</button></div>
+<p class="bsrc">部首資料來源：教育部《重編國語辭典修訂本》（版本編號 dict_revised_2015_20260929），CC BY-ND 3.0 臺灣；部首與注音欄位照錄不改寫。範圍：南一二上 12 課生字（不含認讀字）216 字、89 種部首。</p>
 </section>
 <script>
 const DATA={"南一": [["打招呼", "呼白雲柔前游噴美麗柱試吸用力哇又第功", ""], ["爬梯子", "爬梯紙條線像身生迫及待站沿頂格哪才最", ""], ["勇氣樹", "勇教室棵葉克服害怕努完事倒時黑低聲故", "跌騎"], ["一天的時間", "塊圓形芝麻餅咬飯做課洗澡拾整包遊戲剩", ""], ["小書蟲", "蟲森動物王坐午停座急百科全原從此管種", "橋圖館"], ["從自己開始", "自己沙撿垃圾眼膠對牠安吧如該留便減少", "灘塑"], ["等兔子來撞樹", "等兔撞農夫夏剛趕路幸運以耕守夜晚北搖", ""], ["角和腳", "角腳渴鹿喝影意卻獅追被枝掙脫速度直救", "瘦嚇"], ["赤腳國王", "赤國熱宮涼踩毯暖馬壞難定更隨主法於舒", "燙蹺"], ["去農場玩", "群靜抬非趣近堆棉遠景忽聽揮慢依捨放假", ""], ["幸福湯圓", "湯今至妹升陽因期盯米團粉南黃真呵接牛", "糯變"], ["到野外上課", "野本模型蜜蜂蝴蝶飛活圖筆料湖調迷逛兒", "盤"]], "康軒": [["新學年新希望", "年希望坐位本淡書老師以為故用力只現還", "聲矮"], ["一起做早餐", "全蛋煎圓番茄切輪司夾吐中方城堡接畫臉", "餐醬"], ["走過小巷", "巷叔貓屋捧蝴蝶忙娶娘黃筆打扮樣越美麗", "牆模"], ["運動會", "運動飄熱鬧舞哇往容步汗腳協聲河氣最可", "賽拔"], ["坐竹籃船", "竹籃鄉南暑假帶等跨划吹邊叫原近捕活識", "碗轉"], ["小鎮的柿餅節", "鎮餅節因此進排遠色愛月乾甜客買親如意", "柿埔"], ["國王的新衣裳", "衣胖針簡單聰明臣敢東西直棒街滿眼哪思", "裳慌"], ["「聰明」的小熊", "渴烏喝瓶法森林物旅行午裝許石難忘哈但", "熊鴉"], ["大象有多重?", "象操粗腿柱砍幾部搖沖首牽沉少沿然紀竟", "曹秤"], ["新年快樂", "雪梨夜卻冷冬臺季相反煙火待雖春貨期飯", "灣綻"], ["遠方來的黑皮", "皮具飛者洋寒北嘴伸飽沙急服站翅膀充念", "戴扁"], ["我愛冬天", "灰涼牠鼓絡欣發居冒冰圍咪幸團聚愉鍋妙", "聊"]], "翰林": [["我的心情", "候颳冷躲閃電難烏雲密布盆充滿放晴現虹", "傾麗"], ["彩色的天空", "老師新希望卻始緊因為知道怎消失習最掛", "轉熟辦舞"], ["國王做新衣", "國王喜歡穿只件點改領越設計發方法分享", "臣袖驚讓"], ["水草下的呱呱", "呱聞聲猜蛙別靠近抓如果乖腦袋瓜證明頂", "影蝦蟆擔"], ["沙灘上的畫", "沙灘海邊退遠螃蟹愛注夕腳丫橫留印挖麗", ""], ["草叢裡的星星", "月奶晚飯散屋竹林頭溪旁暗眼睛那聚成顆", "叢盡"], ["不一樣的美食", "樣食郊活奇筒香味便當盒客清節保平安南", "祖艾粄捲"], ["美食分享日", "介圓形白紙米變軟搶材蝦線各種菜接聽更", "紹舉"], ["好味道", "黃沖澡蘿蔔哪粒熱浴蒸胖名苔蛋蔬通細淡", "黏飄"], ["加加減減", "減表讀認識謎答搖百嘴哥數題趕突異口對", "嘟"], ["奇怪的門", "怪門扇立刻閒馬闖耳主播報力竟巴東西底", "慌仔擠妖"], ["詠鵝", "念曲項浮掌撥波詩作首指伸脖身體隻倒肚", "詠鵝歲翻"]]};
@@ -154,5 +189,78 @@ function qExit(){if(quiz)lessonIdx=quiz.lesson;quiz=null;document.body.classList
 $("startQuiz").onclick=qStart;
 $("qclear").onclick=()=>{if(quiz)qDrawGrid(qCells(quiz.items[quiz.i]).length)};
 $("qexit").onclick=qExit;$("qexit2").onclick=qExit;$("qagain").onclick=qStart;
+
+/*BUSHOU-LOGIC-START*/
+// 部首測驗（南一二上，獨立模式）：資料唯一來源 A-HO 2026-12-25 定版清單
+// （教育部《重編國語辭典修訂本》dict_revised_2015_20260929，CC BY-ND 3.0 臺灣，欄位照錄不改寫）。
+// 候選池只用 89 種部首，邑不入池（阝 只代表阜（左阝）ㄈㄨˋ）。
+const B_RADICALS=[{"r": "水", "v": ["氵"], "d": "水（氵）", "zy": "ㄕㄨㄟˇ", "n": 12, "pos": "left"}, {"r": "木", "v": [], "d": "木", "zy": "ㄇㄨˋ", "n": 11, "pos": "other"}, {"r": "人", "v": ["亻", "𠆢"], "d": "人（亻（今為𠆢））", "zy": "ㄖㄣˊ", "n": 10, "pos": "left"}, {"r": "手", "v": ["扌"], "d": "手（扌（才為原形））", "zy": "ㄕㄡˇ", "n": 10, "pos": "left"}, {"r": "口", "v": [], "d": "口", "zy": "ㄎㄡˇ", "n": 9, "pos": "other"}, {"r": "辵", "v": ["辶"], "d": "辵（辶）", "zy": "ㄔㄨㄛˋ", "n": 9, "pos": "surround"}, {"r": "土", "v": [], "d": "土", "zy": "ㄊㄨˇ", "n": 7, "pos": "other"}, {"r": "宀", "v": [], "d": "宀", "zy": "ㄇㄧㄢˊ", "n": 7, "pos": "top"}, {"r": "力", "v": [], "d": "力", "zy": "ㄌㄧˋ", "n": 5, "pos": "other"}, {"r": "囗", "v": [], "d": "囗", "zy": "ㄨㄟˊ", "n": 5, "pos": "surround"}, {"r": "心", "v": ["忄", "⺗"], "d": "心（忄／⺗（下心））", "zy": "ㄒㄧㄣ", "n": 5, "pos": "left"}, {"r": "攴", "v": ["攵"], "d": "攴（攵）", "zy": "ㄆㄨ", "n": 5, "pos": "other"}, {"r": "虫", "v": [], "d": "虫", "zy": "ㄏㄨㄟˇ", "n": 5, "pos": "other"}, {"r": "日", "v": [], "d": "日", "zy": "ㄖˋ", "n": 4, "pos": "other"}, {"r": "目", "v": [], "d": "目", "zy": "ㄇㄨˋ", "n": 4, "pos": "other"}, {"r": "竹", "v": ["⺮"], "d": "竹（⺮）", "zy": "ㄓㄨˊ", "n": 4, "pos": "top"}, {"r": "言", "v": ["訁"], "d": "言（訁）", "zy": "ㄧㄢˊ", "n": 4, "pos": "left"}, {"r": "儿", "v": [], "d": "儿", "zy": "ㄖㄣˊ", "n": 3, "pos": "other"}, {"r": "刀", "v": ["刂"], "d": "刀（刂）", "zy": "ㄉㄠ", "n": 3, "pos": "left"}, {"r": "十", "v": [], "d": "十", "zy": "ㄕˊ", "n": 3, "pos": "other"}, {"r": "牛", "v": ["牜"], "d": "牛（牜）", "zy": "ㄋㄧㄡˊ", "n": 3, "pos": "left"}, {"r": "肉", "v": ["月"], "d": "肉（月）", "zy": "ㄖㄡˋ", "n": 3, "pos": "left"}, {"r": "又", "v": [], "d": "又", "zy": "ㄧㄡˋ", "n": 2, "pos": "other"}, {"r": "女", "v": [], "d": "女", "zy": "ㄋㄩˇ", "n": 2, "pos": "other"}, {"r": "广", "v": [], "d": "广", "zy": "ㄧㄢˇ", "n": 2, "pos": "surround"}, {"r": "彡", "v": [], "d": "彡", "zy": "ㄕㄢ", "n": 2, "pos": "other"}, {"r": "彳", "v": [], "d": "彳", "zy": "ㄔˋ", "n": 2, "pos": "surround"}, {"r": "月", "v": [], "d": "月", "zy": "ㄩㄝˋ", "n": 2, "pos": "other"}, {"r": "白", "v": [], "d": "白", "zy": "ㄅㄞˊ", "n": 2, "pos": "other"}, {"r": "禾", "v": [], "d": "禾", "zy": "ㄏㄜˊ", "n": 2, "pos": "other"}, {"r": "米", "v": [], "d": "米", "zy": "ㄇㄧˇ", "n": 2, "pos": "other"}, {"r": "糸", "v": ["糹"], "d": "糸（糹）", "zy": "ㄇㄧˋ", "n": 2, "pos": "left"}, {"r": "羊", "v": ["⺶"], "d": "羊（⺶）", "zy": "ㄧㄤˊ", "n": 2, "pos": "top"}, {"r": "耳", "v": [], "d": "耳", "zy": "ㄦˇ", "n": 2, "pos": "other"}, {"r": "艸", "v": ["艹"], "d": "艸（艹）", "zy": "ㄘㄠˇ", "n": 2, "pos": "top"}, {"r": "走", "v": [], "d": "走", "zy": "ㄗㄡˇ", "n": 2, "pos": "other"}, {"r": "足", "v": ["⻊"], "d": "足（⻊）", "zy": "ㄗㄨˊ", "n": 2, "pos": "left"}, {"r": "阜", "v": ["阝"], "d": "阜（阝（左阝））", "zy": "ㄈㄨˋ", "n": 2, "pos": "left"}, {"r": "食", "v": ["飠"], "d": "食（飠）", "zy": "ㄕˊ", "n": 2, "pos": "left"}, {"r": "鹿", "v": [], "d": "鹿", "zy": "ㄌㄨˋ", "n": 2, "pos": "other"}, {"r": "丶", "v": [], "d": "丶", "zy": "ㄓㄨˇ", "n": 1, "pos": "other"}, {"r": "亅", "v": [], "d": "亅", "zy": "ㄐㄩㄝˊ", "n": 1, "pos": "other"}, {"r": "入", "v": [], "d": "入", "zy": "ㄖㄨˋ", "n": 1, "pos": "other"}, {"r": "冂", "v": [], "d": "冂", "zy": "ㄐㄩㄥ", "n": 1, "pos": "other"}, {"r": "勹", "v": [], "d": "勹", "zy": "ㄅㄠ", "n": 1, "pos": "surround"}, {"r": "匕", "v": [], "d": "匕", "zy": "ㄅㄧˇ", "n": 1, "pos": "other"}, {"r": "卩", "v": [], "d": "卩", "zy": "ㄐㄧㄝˊ", "n": 1, "pos": "other"}, {"r": "厂", "v": [], "d": "厂", "zy": "ㄏㄢˇ", "n": 1, "pos": "surround"}, {"r": "夊", "v": [], "d": "夊", "zy": "ㄙㄨㄟ", "n": 1, "pos": "other"}, {"r": "夕", "v": [], "d": "夕", "zy": "ㄒㄧˋ", "n": 1, "pos": "other"}, {"r": "大", "v": [], "d": "大", "zy": "ㄉㄚˋ", "n": 1, "pos": "other"}, {"r": "寸", "v": [], "d": "寸", "zy": "ㄘㄨㄣˋ", "n": 1, "pos": "other"}, {"r": "小", "v": [], "d": "小", "zy": "ㄒㄧㄠˇ", "n": 1, "pos": "other"}, {"r": "己", "v": [], "d": "己", "zy": "ㄐㄧˇ", "n": 1, "pos": "other"}, {"r": "干", "v": [], "d": "干", "zy": "ㄍㄢ", "n": 1, "pos": "other"}, {"r": "戈", "v": [], "d": "戈", "zy": "ㄍㄜ", "n": 1, "pos": "other"}, {"r": "斗", "v": [], "d": "斗", "zy": "ㄉㄡˇ", "n": 1, "pos": "other"}, {"r": "方", "v": [], "d": "方", "zy": "ㄈㄤ", "n": 1, "pos": "other"}, {"r": "曰", "v": [], "d": "曰", "zy": "ㄩㄝ", "n": 1, "pos": "other"}, {"r": "止", "v": [], "d": "止", "zy": "ㄓˇ", "n": 1, "pos": "other"}, {"r": "毛", "v": [], "d": "毛", "zy": "ㄇㄠˊ", "n": 1, "pos": "other"}, {"r": "火", "v": ["灬"], "d": "火（灬）", "zy": "ㄏㄨㄛˇ", "n": 1, "pos": "bottom"}, {"r": "爪", "v": [], "d": "爪", "zy": "ㄓㄠˇ", "n": 1, "pos": "other"}, {"r": "犬", "v": ["犭"], "d": "犬（犭）", "zy": "ㄑㄩㄢˇ", "n": 1, "pos": "left"}, {"r": "玉", "v": ["王"], "d": "玉（王）", "zy": "ㄩˋ", "n": 1, "pos": "other"}, {"r": "生", "v": [], "d": "生", "zy": "ㄕㄥ", "n": 1, "pos": "other"}, {"r": "用", "v": [], "d": "用", "zy": "ㄩㄥˋ", "n": 1, "pos": "other"}, {"r": "田", "v": [], "d": "田", "zy": "ㄊㄧㄢˊ", "n": 1, "pos": "other"}, {"r": "立", "v": [], "d": "立", "zy": "ㄌㄧˋ", "n": 1, "pos": "other"}, {"r": "耒", "v": [], "d": "耒", "zy": "ㄌㄟˇ", "n": 1, "pos": "other"}, {"r": "自", "v": [], "d": "自", "zy": "ㄗˋ", "n": 1, "pos": "other"}, {"r": "至", "v": [], "d": "至", "zy": "ㄓˋ", "n": 1, "pos": "other"}, {"r": "舌", "v": [], "d": "舌", "zy": "ㄕㄜˊ", "n": 1, "pos": "other"}, {"r": "衣", "v": ["衤"], "d": "衣（衤）", "zy": "ㄧ", "n": 1, "pos": "left"}, {"r": "角", "v": [], "d": "角", "zy": "ㄐㄧㄠˇ", "n": 1, "pos": "other"}, {"r": "赤", "v": [], "d": "赤", "zy": "ㄔˋ", "n": 1, "pos": "other"}, {"r": "身", "v": [], "d": "身", "zy": "ㄕㄣ", "n": 1, "pos": "other"}, {"r": "辰", "v": [], "d": "辰", "zy": "ㄔㄣˊ", "n": 1, "pos": "other"}, {"r": "里", "v": [], "d": "里", "zy": "ㄌㄧˇ", "n": 1, "pos": "other"}, {"r": "隹", "v": [], "d": "隹", "zy": "ㄓㄨㄟ", "n": 1, "pos": "other"}, {"r": "雨", "v": [], "d": "雨", "zy": "ㄩˇ", "n": 1, "pos": "top"}, {"r": "青", "v": [], "d": "青", "zy": "ㄑㄧㄥ", "n": 1, "pos": "other"}, {"r": "非", "v": [], "d": "非", "zy": "ㄈㄟ", "n": 1, "pos": "other"}, {"r": "頁", "v": [], "d": "頁", "zy": "ㄧㄝˋ", "n": 1, "pos": "other"}, {"r": "飛", "v": [], "d": "飛", "zy": "ㄈㄟ", "n": 1, "pos": "other"}, {"r": "馬", "v": [], "d": "馬", "zy": "ㄇㄚˇ", "n": 1, "pos": "other"}, {"r": "麻", "v": [], "d": "麻", "zy": "ㄇㄚˊ", "n": 1, "pos": "other"}, {"r": "黃", "v": [], "d": "黃", "zy": "ㄏㄨㄤˊ", "n": 1, "pos": "other"}, {"r": "黑", "v": [], "d": "黑", "zy": "ㄏㄟ", "n": 1, "pos": "other"}];
+const B_CHARS=[["呼", "ㄏㄨ", "口", 1], ["白", "ㄅㄞˊ", "白", 1], ["雲", "ㄩㄣˊ", "雨", 1], ["柔", "ㄖㄡˊ", "木", 1], ["前", "ㄑㄧㄢˊ", "刀", 1], ["游", "ㄧㄡˊ", "水", 1], ["噴", "ㄆㄣ", "口", 1], ["美", "ㄇㄟˇ", "羊", 1], ["麗", "ㄌㄧˋ", "鹿", 1], ["柱", "ㄓㄨˋ", "木", 1], ["試", "ㄕˋ", "言", 1], ["吸", "ㄒㄧ", "口", 1], ["用", "ㄩㄥˋ", "用", 1], ["力", "ㄌㄧˋ", "力", 1], ["哇", "ㄨㄚ", "口", 1], ["又", "ㄧㄡˋ", "又", 1], ["第", "ㄉㄧˋ", "竹", 1], ["功", "ㄍㄨㄥ", "力", 1], ["爬", "ㄆㄚˊ", "爪", 2], ["梯", "ㄊㄧ", "木", 2], ["紙", "ㄓˇ", "糸", 2], ["條", "ㄊㄧㄠˊ", "木", 2], ["線", "ㄒㄧㄢˋ", "糸", 2], ["像", "ㄒㄧㄤˋ", "人", 2], ["身", "ㄕㄣ", "身", 2], ["生", "ㄕㄥ", "生", 2], ["迫", "ㄆㄛˋ", "辵", 2], ["及", "ㄐㄧˊ", "又", 2], ["待", "ㄉㄞˋ", "彳", 2], ["站", "ㄓㄢˋ", "立", 2], ["沿", "ㄧㄢˊ", "水", 2], ["頂", "ㄉㄧㄥˇ", "頁", 2], ["格", "ㄍㄜˊ", "木", 2], ["哪", "ㄋㄚˇ", "口", 2], ["才", "ㄘㄞˊ", "手", 2], ["最", "ㄗㄨㄟˋ", "冂", 2], ["勇", "ㄩㄥˇ", "力", 3], ["教", "ㄐㄧㄠˋ", "攴", 3], ["室", "ㄕˋ", "宀", 3], ["棵", "ㄎㄜ", "木", 3], ["葉", "ㄧㄝˋ", "艸", 3], ["克", "ㄎㄜˋ", "儿", 3], ["服", "ㄈㄨˊ", "月", 3], ["害", "ㄏㄞˋ", "宀", 3], ["怕", "ㄆㄚˋ", "心", 3], ["努", "ㄋㄨˇ", "力", 3], ["完", "ㄨㄢˊ", "宀", 3], ["事", "ㄕˋ", "亅", 3], ["倒", "ㄉㄠˇ", "人", 3], ["時", "ㄕˊ", "日", 3], ["黑", "ㄏㄟ", "黑", 3], ["低", "ㄉㄧ", "人", 3], ["聲", "ㄕㄥ", "耳", 3], ["故", "ㄍㄨˋ", "攴", 3], ["塊", "ㄎㄨㄞˋ", "土", 4], ["圓", "ㄩㄢˊ", "囗", 4], ["形", "ㄒㄧㄥˊ", "彡", 4], ["芝", "ㄓ", "艸", 4], ["麻", "ㄇㄚˊ", "麻", 4], ["餅", "ㄅㄧㄥˇ", "食", 4], ["咬", "ㄧㄠˇ", "口", 4], ["飯", "ㄈㄢˋ", "食", 4], ["做", "ㄗㄨㄛˋ", "人", 4], ["課", "ㄎㄜˋ", "言", 4], ["洗", "ㄒㄧˇ", "水", 4], ["澡", "ㄗㄠˇ", "水", 4], ["拾", "ㄕˊ", "手", 4], ["整", "ㄓㄥˇ", "攴", 4], ["包", "ㄅㄠ", "勹", 4], ["遊", "ㄧㄡˊ", "辵", 4], ["戲", "ㄒㄧˋ", "戈", 4], ["剩", "ㄕㄥˋ", "刀", 4], ["蟲", "ㄔㄨㄥˊ", "虫", 5], ["森", "ㄙㄣ", "木", 5], ["動", "ㄉㄨㄥˋ", "力", 5], ["物", "ㄨˋ", "牛", 5], ["王", "ㄨㄤˊ", "玉", 5], ["坐", "ㄗㄨㄛˋ", "土", 5], ["午", "ㄨˇ", "十", 5], ["停", "ㄊㄧㄥˊ", "人", 5], ["座", "ㄗㄨㄛˋ", "广", 5], ["急", "ㄐㄧˊ", "心", 5], ["百", "ㄅㄞˇ", "白", 5], ["科", "ㄎㄜ", "禾", 5], ["全", "ㄑㄩㄢˊ", "入", 5], ["原", "ㄩㄢˊ", "厂", 5], ["從", "ㄘㄨㄥˊ", "彳", 5], ["此", "ㄘˇ", "止", 5], ["管", "ㄍㄨㄢˇ", "竹", 5], ["種", "ㄓㄨㄥˋ", "禾", 5], ["自", "ㄗˋ", "自", 6], ["己", "ㄐㄧˇ", "己", 6], ["沙", "ㄕㄚ", "水", 6], ["撿", "ㄐㄧㄢˇ", "手", 6], ["垃", "ㄌㄜˋ", "土", 6], ["圾", "ㄙㄜˋ", "土", 6], ["眼", "ㄧㄢˇ", "目", 6], ["膠", "ㄐㄧㄠ", "肉", 6], ["對", "ㄉㄨㄟˋ", "寸", 6], ["牠", "ㄊㄚ", "牛", 6], ["安", "ㄢ", "宀", 6], ["吧", "˙ㄅㄚ", "口", 6], ["如", "ㄖㄨˊ", "女", 6], ["該", "ㄍㄞ", "言", 6], ["留", "ㄌㄧㄡˊ", "田", 6], ["便", "ㄅㄧㄢˋ", "人", 6], ["減", "ㄐㄧㄢˇ", "水", 6], ["少", "ㄕㄠˇ", "小", 6], ["等", "ㄉㄥˇ", "竹", 7], ["兔", "ㄊㄨˋ", "儿", 7], ["撞", "ㄓㄨㄤˋ", "手", 7], ["農", "ㄋㄨㄥˊ", "辰", 7], ["夫", "ㄈㄨ", "大", 7], ["夏", "ㄒㄧㄚˋ", "夊", 7], ["剛", "ㄍㄤ", "刀", 7], ["趕", "ㄍㄢˇ", "走", 7], ["路", "ㄌㄨˋ", "足", 7], ["幸", "ㄒㄧㄥˋ", "干", 7], ["運", "ㄩㄣˋ", "辵", 7], ["以", "ㄧˇ", "人", 7], ["耕", "ㄍㄥ", "耒", 7], ["守", "ㄕㄡˇ", "宀", 7], ["夜", "ㄧㄝˋ", "夕", 7], ["晚", "ㄨㄢˇ", "日", 7], ["北", "ㄅㄟˇ", "匕", 7], ["搖", "ㄧㄠˊ", "手", 7], ["角", "ㄐㄧㄠˇ", "角", 8], ["腳", "ㄐㄧㄠˇ", "肉", 8], ["渴", "ㄎㄜˇ", "水", 8], ["鹿", "ㄌㄨˋ", "鹿", 8], ["喝", "ㄏㄜ", "口", 8], ["影", "ㄧㄥˇ", "彡", 8], ["意", "ㄧˋ", "心", 8], ["卻", "ㄑㄩㄝˋ", "卩", 8], ["獅", "ㄕ", "犬", 8], ["追", "ㄓㄨㄟ", "辵", 8], ["被", "ㄅㄟˋ", "衣", 8], ["枝", "ㄓ", "木", 8], ["掙", "ㄓㄥ", "手", 8], ["脫", "ㄊㄨㄛ", "肉", 8], ["速", "ㄙㄨˋ", "辵", 8], ["度", "ㄉㄨˋ", "广", 8], ["直", "ㄓˊ", "目", 8], ["救", "ㄐㄧㄡˋ", "攴", 8], ["赤", "ㄔˋ", "赤", 9], ["國", "ㄍㄨㄛˊ", "囗", 9], ["熱", "ㄖㄜˋ", "火", 9], ["宮", "ㄍㄨㄥ", "宀", 9], ["涼", "ㄌㄧㄤˊ", "水", 9], ["踩", "ㄘㄞˇ", "足", 9], ["毯", "ㄊㄢˇ", "毛", 9], ["暖", "ㄋㄨㄢˇ", "日", 9], ["馬", "ㄇㄚˇ", "馬", 9], ["壞", "ㄏㄨㄞˋ", "土", 9], ["難", "ㄋㄢˊ", "隹", 9], ["定", "ㄉㄧㄥˋ", "宀", 9], ["更", "ㄍㄥˋ", "曰", 9], ["隨", "ㄙㄨㄟˊ", "阜", 9], ["主", "ㄓㄨˇ", "丶", 9], ["法", "ㄈㄚˇ", "水", 9], ["於", "ㄩˊ", "方", 9], ["舒", "ㄕㄨ", "舌", 9], ["群", "ㄑㄩㄣˊ", "羊", 10], ["靜", "ㄐㄧㄥˋ", "青", 10], ["抬", "ㄊㄞˊ", "手", 10], ["非", "ㄈㄟ", "非", 10], ["趣", "ㄑㄩˋ", "走", 10], ["近", "ㄐㄧㄣˋ", "辵", 10], ["堆", "ㄉㄨㄟ", "土", 10], ["棉", "ㄇㄧㄢˊ", "木", 10], ["遠", "ㄩㄢˇ", "辵", 10], ["景", "ㄐㄧㄥˇ", "日", 10], ["忽", "ㄏㄨ", "心", 10], ["聽", "ㄊㄧㄥ", "耳", 10], ["揮", "ㄏㄨㄟ", "手", 10], ["慢", "ㄇㄢˋ", "心", 10], ["依", "ㄧ", "人", 10], ["捨", "ㄕㄜˇ", "手", 10], ["放", "ㄈㄤˋ", "攴", 10], ["假", "ㄐㄧㄚˋ", "人", 10], ["湯", "ㄊㄤ", "水", 11], ["今", "ㄐㄧㄣ", "人", 11], ["至", "ㄓˋ", "至", 11], ["妹", "ㄇㄟˋ", "女", 11], ["升", "ㄕㄥ", "十", 11], ["陽", "ㄧㄤˊ", "阜", 11], ["因", "ㄧㄣ", "囗", 11], ["期", "ㄑㄧˊ", "月", 11], ["盯", "ㄉㄧㄥ", "目", 11], ["米", "ㄇㄧˇ", "米", 11], ["團", "ㄊㄨㄢˊ", "囗", 11], ["粉", "ㄈㄣˇ", "米", 11], ["南", "ㄋㄢˊ", "十", 11], ["黃", "ㄏㄨㄤˊ", "黃", 11], ["真", "ㄓㄣ", "目", 11], ["呵", "ㄏㄜ", "口", 11], ["接", "ㄐㄧㄝ", "手", 11], ["牛", "ㄋㄧㄡˊ", "牛", 11], ["野", "ㄧㄝˇ", "里", 12], ["本", "ㄅㄣˇ", "木", 12], ["模", "ㄇㄛˊ", "木", 12], ["型", "ㄒㄧㄥˊ", "土", 12], ["蜜", "ㄇㄧˋ", "虫", 12], ["蜂", "ㄈㄥ", "虫", 12], ["蝴", "ㄏㄨˊ", "虫", 12], ["蝶", "ㄉㄧㄝˊ", "虫", 12], ["飛", "ㄈㄟ", "飛", 12], ["活", "ㄏㄨㄛˊ", "水", 12], ["圖", "ㄊㄨˊ", "囗", 12], ["筆", "ㄅㄧˇ", "竹", 12], ["料", "ㄌㄧㄠˋ", "斗", 12], ["湖", "ㄏㄨˊ", "水", 12], ["調", "ㄊㄧㄠˊ", "言", 12], ["迷", "ㄇㄧˊ", "辵", 12], ["逛", "ㄍㄨㄤˋ", "辵", 12], ["兒", "ㄦˊ（兒童義）", "儿", 12]]; // [生字, 站上定音注音, 部首正形, 課次]
+const B_BY_R={};B_RADICALS.forEach(x=>B_BY_R[x.r]=x);
+// 同形／近形對照（A-HO 明訂；玉（王）↔王字形：王非本批部首、不入池，靠完整顯示區分）
+const B_CONFUSE={"肉":["月"],"月":["肉"],"人":["入"],"入":["人"],"口":["囗"],"囗":["口"],
+ "日":["曰","目"],"曰":["日","目"],"目":["日","曰"],"木":["禾"],"禾":["木"],
+ "心":["手"],"手":["心"],"艸":["竹"],"竹":["艸"],"刀":["力"],"力":["刀"],
+ "土":["干"],"干":["土"],"玉":[],"羊":[]};
+function bLabel(rad){return rad.d+" "+rad.zy} // 正形（變形）注音；無變形者 d 即正形
+function bRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
+ let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
+ return((t^t>>>14)>>>0)/4294967296}}
+function bShuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){
+ const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function bPick(pool,rng,used){ // used: Set of 正形；變形字形亦不得與已選重複
+ const cand=bShuffle(pool.filter(x=>!used.has(x.r)&&
+   !x.v.some(v=>[...used].some(u=>B_BY_R[u].v.includes(v)))),rng);
+ return cand.length?cand[0]:null}
+function bMakeQuestion(entry,rng,answerPos){
+ const [ch,zy,r,lesson]=entry, ans=B_BY_R[r], used=new Set([r]), distractors=[];
+ // 1) 形近／易混淆 1（無對照者以隨機已學部首補）
+ let d=null;const conf=(B_CONFUSE[r]||[]).filter(x=>B_BY_R[x]);
+ if(conf.length)d=bPick(conf.map(x=>B_BY_R[x]),rng,used);
+ if(!d)d=bPick(B_RADICALS,rng,used);
+ distractors.push(d);used.add(d.r);
+ // 2) 同位置類型 1（部首筆畫±1：A-HO 清單未附筆畫數，簡化為同位置類型，見交付摘要）
+ d=bPick(B_RADICALS.filter(x=>x.pos===ans.pos),rng,used)||bPick(B_RADICALS,rng,used);
+ distractors.push(d);used.add(d.r);
+ // 3) 已學隨機 1
+ d=bPick(B_RADICALS,rng,used);distractors.push(d);used.add(d.r);
+ const options=[...distractors];options.splice(answerPos,0,ans);
+ return {ch,zy,lesson,answer:r,answerPos,
+   options:options.map(x=>({r:x.r,v:x.v,label:bLabel(x)}))}}
+function bMakeRound(seed){const rng=bRng(seed);
+ const entries=bShuffle(B_CHARS,rng).slice(0,10);
+ // 正解位置均衡牌組：0-3 各至少 2 次，其餘 2 個隨機
+ const positions=bShuffle([0,1,2,3,0,1,2,3,Math.floor(rng()*4),Math.floor(rng()*4)],rng);
+ return entries.map((e,i)=>bMakeQuestion(e,rng,positions[i]))}
+/*BUSHOU-LOGIC-END*/
+
+// 部首測驗 UI（獨立模式，與生字書寫測驗分開、不交錯）
+let bquiz=null;
+function bBtns(list){$("bbtns").innerHTML="";list.forEach(([label,fn])=>{const b=document.createElement("button");
+ b.textContent=label;b.onclick=fn;$("bbtns").appendChild(b)})}
+function bShow(){const q=bquiz,item=q.items[q.i];
+ $("bdone").hidden=true;$("bmain").hidden=false;$("bexplain").textContent="";bBtns([]);
+ $("bprog").textContent="南一 部首測驗 · 第 "+(q.i+1)+" / "+q.items.length+" 題（第"+item.lesson+"課）";
+ $("bchar").textContent=item.ch;$("bzy").textContent=item.zy;
+ const box=$("bopts");box.innerHTML="";
+ item.options.forEach((opt,idx)=>{const b=document.createElement("button");
+  b.textContent=opt.label;b.onclick=()=>bAnswer(idx);box.appendChild(b)})}
+function bAnswer(idx){const q=bquiz,item=q.items[q.i],right=idx===item.answerPos;
+ if(right)q.right++;else q.missed.push(item.ch);
+ [...$("bopts").children].forEach((b,i)=>{b.disabled=true;
+  if(i===item.answerPos)b.className="right";else if(i===idx)b.className="wrong"});
+ $("bexplain").textContent=(right?"✅ 答對了！":"❌ 再想想看。")+"「"+item.ch+"」的部首是 "+item.options[item.answerPos].label+"。";
+ bBtns([[q.i+1>=q.items.length?"看結果":"下一題",()=>{q.i++;q.i>=q.items.length?bFinish():bShow()}]])}
+function bFinish(){const q=bquiz;$("bmain").hidden=true;$("bdone").hidden=false;
+ $("bprog").textContent="南一 部首測驗完成";
+ $("bsummary").textContent="這一輪共 "+q.items.length+" 題，你答對 "+q.right+" 題。"+
+  (q.missed.length?("還不熟的字："+q.missed.join("、")):"全部都答對了，太厲害了！")}
+function bStart(){const seed=(Date.now()%2147483647)>>>0;
+ bquiz={seed,items:bMakeRound(seed),i:0,right:0,missed:[]};
+ document.body.classList.add("bquizzing");document.title="部首測驗（南一）";bShow()}
+function bExit(){bquiz=null;document.body.classList.remove("bquizzing");document.title=origTitle;render()}
+$("startBushou").onclick=bStart;
+$("bexit").onclick=bExit;$("bexit2").onclick=bExit;$("bagain").onclick=bStart;
+
 render();
 </script></body></html>
