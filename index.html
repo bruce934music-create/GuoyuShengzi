@@ -88,7 +88,7 @@ body.bquizzing>#bquiz{display:block!important}
 <p class="qnote" id="qsummary"></p>
 <div class="qbtns"><button id="qagain">再測一次</button><button id="qexit2">回到生字表</button></div>
 </div>
-<div class="qbtns"><button id="qclear">清除筆跡</button><button id="qexit">離開測驗</button></div>
+<div class="qbtns"><button id="qpen" class="on">✏️ 書寫</button><button id="qeraser">🧽 橡皮擦</button><button id="qundo">復原上一筆</button><button id="qclear">全部清除</button><button id="qexit">離開測驗</button></div>
 </section>
 
 <section id="bquiz" aria-label="部首測驗">
@@ -156,19 +156,29 @@ function qDrawGrid(n){const c=$("qcanvas");c.width=320*n;c.height=320;const x=c.
  for(let i=0;i<n;i++){const o=i*320;x.moveTo(o+160,0);x.lineTo(o+160,320);x.moveTo(o,160);x.lineTo(o+320,160);
  x.moveTo(o,0);x.lineTo(o+320,320);x.moveTo(o+320,0);x.lineTo(o,320);if(i>0){x.moveTo(o,0);x.lineTo(o,320)}}
  x.stroke();x.setLineDash([])}
-let qDrawing=false,qLast=null;
+let qDrawing=false,qLast=null,qStrokes=[],qMode="pen",qCellsN=1;
 function qPos(e){const r=e.target.getBoundingClientRect();return [(e.clientX-r.left)*e.target.width/r.width,(e.clientY-r.top)*320/r.height]}
-$("qcanvas").addEventListener("pointerdown",e=>{qDrawing=true;qLast=qPos(e);e.target.setPointerCapture(e.pointerId)});
+function qRedraw(){qDrawGrid(qCellsN);const x=$("qcanvas").getContext("2d");
+ x.strokeStyle="#243b53";x.lineWidth=7;x.lineCap="round";x.lineJoin="round";
+ qStrokes.forEach(st=>{if(st.length<2){if(st.length){x.beginPath();x.arc(st[0][0],st[0][1],3.5,0,7);x.fillStyle="#243b53";x.fill()}return}
+  x.beginPath();x.moveTo(st[0][0],st[0][1]);st.slice(1).forEach(p=>x.lineTo(p[0],p[1]));x.stroke()})}
+function qEraseAt(p){const R=26;qStrokes=qStrokes.flatMap(st=>{const out=[];let cur=[];
+ st.forEach(pt=>{if(Math.hypot(pt[0]-p[0],pt[1]-p[1])<=R){if(cur.length)out.push(cur);cur=[]}else cur.push(pt)});
+ if(cur.length)out.push(cur);return out});qRedraw()}
+function qSetMode(m){qMode=m;$("qpen").className=m==="pen"?"on":"";$("qeraser").className=m==="eraser"?"on":""}
+$("qpen").onclick=()=>qSetMode("pen");$("qeraser").onclick=()=>qSetMode("eraser");
+$("qundo").onclick=()=>{qStrokes.pop();qRedraw()};
+$("qcanvas").addEventListener("pointerdown",e=>{qDrawing=true;qLast=qPos(e);e.target.setPointerCapture(e.pointerId);
+ if(qMode==="eraser")qEraseAt(qLast);else{qStrokes.push([qLast]);qRedraw()}});
 $("qcanvas").addEventListener("pointermove",e=>{if(!qDrawing)return;const p=qPos(e);
- const x=e.target.getContext("2d");x.strokeStyle="#243b53";x.lineWidth=7;x.lineCap="round";
- x.beginPath();x.moveTo(qLast[0],qLast[1]);x.lineTo(p[0],p[1]);x.stroke();qLast=p});
+ if(qMode==="eraser")qEraseAt(p);else{qStrokes[qStrokes.length-1].push(p);qRedraw()}qLast=p});
 ["pointerup","pointercancel"].forEach(ev=>$("qcanvas").addEventListener(ev,()=>qDrawing=false));
 function qBtns(list){$("qbtns").innerHTML="";list.forEach(([label,fn])=>{const b=document.createElement("button");
  b.textContent=label;b.onclick=fn;$("qbtns").appendChild(b)})}
 function qShow(){const q=quiz,item=q.items[q.i],cells=qCells(item);
  $("qdone").hidden=true;$("qmain").hidden=false;$("qans").hidden=true;$("qcanvas").hidden=false;
  $("qprog").textContent="南一 第"+(q.lesson+1)+"課生字測驗 · 第 "+(q.i+1)+" / "+q.items.length+" 題";
- $("qzy").textContent=cells.map(c=>c.rec?c.ch:c.zy).join("　");qDrawGrid(cells.length);
+ $("qzy").textContent=cells.map(c=>c.rec?c.ch:c.zy).join("　");qCellsN=cells.length;qStrokes=[];qSetMode("pen");qDrawGrid(cells.length);
  qBtns([["我寫好了，看答案",qReveal],["跳過這題",()=>{q.missed.push(item[0]);qNext()}]])}
 function qReveal(){const q=quiz,item=q.items[q.i];
  $("qans").textContent=item[0];$("qans").hidden=false;speak(item[0]);
@@ -187,7 +197,7 @@ function qStart(){const lesson=(publisher==="南一")?lessonIdx:0;
 function qExit(){if(quiz)lessonIdx=quiz.lesson;quiz=null;document.body.classList.remove("quizzing");document.title=origTitle;
  publisher="南一";render()}
 $("startQuiz").onclick=qStart;
-$("qclear").onclick=()=>{if(quiz)qDrawGrid(qCells(quiz.items[quiz.i]).length)};
+$("qclear").onclick=()=>{qStrokes=[];qRedraw()};
 $("qexit").onclick=qExit;$("qexit2").onclick=qExit;$("qagain").onclick=qStart;
 
 /*BUSHOU-LOGIC-START*/
