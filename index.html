@@ -37,7 +37,7 @@ body.quizzing>#quiz{display:block!important}
 .qbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .qbtns button{font-size:17px;padding:10px 22px}
 .qnote{color:#627d98;line-height:1.8}
-@media print{.bar,.actions,.note,.panel,header .badge,.rec,.guide{display:none}body{background:#fff}.grid{display:none}.sheet{display:block;padding:20px}
+@media print{.bar,.bushouHint,.actions,.note,.panel,header .badge,.rec,.guide{display:none}body{background:#fff}.grid{display:none}.sheet{display:block;padding:20px}
 .sheet h2{text-align:center}.row{display:flex;gap:8px;margin:12px 0;align-items:center;justify-content:center}
 .cell{width:60px;height:60px;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-size:38px;color:#ccc}
 .cell.first{color:#243b53}}
@@ -46,8 +46,17 @@ body.quizzing>#quiz{display:block!important}
 body.bquizzing>*{display:none!important}
 body.bquizzing>#bquiz{display:block!important}
 .bmode{display:inline-block;background:#e8f6ff;border:2px solid #2680c2;color:#186faf;border-radius:999px;padding:4px 16px;font-size:16px;font-weight:700}
-.bchar{font-size:110px;font-weight:700;line-height:1.15;margin:6px 0 0}
-.bzy{font-size:34px;font-weight:700;letter-spacing:3px;color:#b7791f;margin:2px 0 14px}
+.bushouHint{text-align:center;color:#627d98;font-size:14px;line-height:1.7;padding:6px 16px 0}
+.bstem{display:flex;justify-content:center;align-items:center;gap:4px;margin:6px 0 2px}
+.bchar{font-size:110px;font-weight:700;line-height:1.15}
+/* 題幹注音直排（比照課本／教育部《國語注音符號手冊》直式旁注）：
+   符號由上而下排在國字右側；二三四聲調號在最後一個符號右上角；
+   輕聲點在整個字音上方；一聲不標。右側預留調號寬度，版面不跳動。 */
+.bzy{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;width:62px;min-height:126px;color:#b7791f;font-weight:700}
+.bzysym{position:relative;width:36px;text-align:center;font-size:32px;line-height:1.18}
+.bzytone{position:absolute;left:100%;top:-.12em;font-size:23px;line-height:1}
+.bzylight{font-size:23px;line-height:.55;height:.55em}
+.bzynote{color:#b7791f;font-size:16px;min-height:24px;margin:0 0 10px}
 .bopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:520px;margin:0 auto}
 .bopts button{font-size:27px;font-weight:700;padding:16px 8px;min-height:72px;border-radius:18px;line-height:1.3}
 .bopts button.right{background:#d3f8df;border-color:#2f9e44}
@@ -55,7 +64,7 @@ body.bquizzing>#bquiz{display:block!important}
 .bopts button:disabled{opacity:1;cursor:default}
 .bexplain{font-size:21px;line-height:1.7;margin:16px auto 0;max-width:520px;min-height:36px}
 .bsrc{color:#829ab1;font-size:13px;line-height:1.8;margin-top:26px}
-@media(max-width:480px){.bopts{grid-template-columns:1fr 1fr;gap:10px}.bopts button{font-size:23px;min-height:66px}.bchar{font-size:92px}}
+@media(max-width:480px){.bopts{grid-template-columns:1fr 1fr;gap:10px}.bopts button{font-size:23px;min-height:66px}.bchar{font-size:92px}.bzy{width:54px;min-height:106px}.bzysym{width:31px;font-size:27px}.bzytone,.bzylight{font-size:20px}}
 </style></head><body>
 <header><h1>🌟 國語生字學習站</h1>
 <div class="sub">二年級上學期 · 南一／康軒／翰林（115 學年度）</div>
@@ -63,6 +72,7 @@ body.bquizzing>#bquiz{display:block!important}
 <div class="bar" id="publishers"><span class="label">版本</span></div>
 <div class="bar" id="lessons"><span class="label">課次</span></div>
 <div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button id="startBushou">🧩 部首測驗（南一）</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
+<div class="bushouHint">🧩 部首測驗範圍：南一二上 12 課生字（不含認讀字）216 字、89 種部首</div>
 <h2 class="lessonTitle" id="lessonTitle"></h2>
 <div class="guide" id="guide"></div>
 <div class="grid" id="grid"></div>
@@ -96,8 +106,8 @@ body.bquizzing>#bquiz{display:block!important}
 <div class="qprog" id="bprog" style="margin-top:10px"></div>
 <div id="bmain">
 <p class="qnote">這是部首測驗：題目會顯示國字，請選出這個字的部首。<br>（和「生字測驗」不同：生字測驗只給注音、要自己寫出國字。）</p>
-<div class="bchar" id="bchar"></div>
-<div class="bzy" id="bzy"></div>
+<div class="bstem"><span class="bchar" id="bchar"></span><span class="bzy" id="bzy" role="img"></span></div>
+<div class="bzynote" id="bzynote"></div>
 <div class="bopts" id="bopts"></div>
 <p class="bexplain" id="bexplain" aria-live="polite"></p>
 <div class="qbtns" id="bbtns"></div>
@@ -212,7 +222,10 @@ const B_CONFUSE={"肉":["月"],"月":["肉"],"人":["入"],"入":["人"],"口":[
  "日":["曰","目"],"曰":["日","目"],"目":["日","曰"],"木":["禾"],"禾":["木"],
  "心":["手"],"手":["心"],"艸":["竹"],"竹":["艸"],"刀":["力"],"力":["刀"],
  "土":["干"],"干":["土"],"玉":[],"羊":[]};
-function bLabel(rad){return rad.d+" "+rad.zy} // 正形（變形）注音；無變形者 d 即正形
+function bLabel(rad){ // 正形（變形）注音；無變形者 d 即正形
+ // 顯示層把雙層括號改單層（如「手（扌（才為原形））」→「手（扌，才為原形）」）；
+ // rad.d 本身是照錄欄位、不改動（JINHO 2026-12-28 小修正）。
+ return rad.d.replace(/^(.+?)（(.+)（(.+)））$/,"$1（$2，$3）")+" "+rad.zy}
 function bRng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;
  let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;
  return((t^t>>>14)>>>0)/4294967296}}
@@ -242,16 +255,34 @@ function bMakeRound(seed){const rng=bRng(seed);
  // 正解位置均衡牌組：0-3 各至少 2 次，其餘 2 個隨機
  const positions=bShuffle([0,1,2,3,0,1,2,3,Math.floor(rng()*4),Math.floor(rng()*4)],rng);
  return entries.map((e,i)=>bMakeQuestion(e,rng,positions[i]))}
+// 題幹注音直排解析（教育部《國語注音符號手冊》直式旁注）：
+// 二三四聲調號在最後一個符號右上角；輕聲點在整個字音上方；一聲不標。
+// 附註（如「兒」ㄦˊ（兒童義））拆出另行顯示，不混入直排符號欄。
+function bParseZy(zy){let note="";const m=zy.match(/（[^）]*）/);
+ if(m){note=m[0];zy=zy.replace(m[0],"")}
+ const light=zy.startsWith("˙");if(light)zy=zy.slice(1);
+ let tone="";if(/[ˊˇˋ]$/.test(zy)){tone=zy.slice(-1);zy=zy.slice(0,-1)}
+ return {symbols:[...zy],tone,light,note}}
 /*BUSHOU-LOGIC-END*/
 
 // 部首測驗 UI（獨立模式，與生字書寫測驗分開、不交錯）
 let bquiz=null;
 function bBtns(list){$("bbtns").innerHTML="";list.forEach(([label,fn])=>{const b=document.createElement("button");
  b.textContent=label;b.onclick=fn;$("bbtns").appendChild(b)})}
+function bRenderZy(zy){const p=bParseZy(zy),box=$("bzy");box.innerHTML="";
+ box.setAttribute("aria-label","注音 "+zy);
+ if(p.light){const d=document.createElement("span");d.className="bzylight";
+  d.textContent="˙";box.appendChild(d)}
+ p.symbols.forEach((s,i)=>{const row=document.createElement("span");
+  row.className="bzysym";row.textContent=s;
+  if(p.tone&&i===p.symbols.length-1){const t=document.createElement("span");
+   t.className="bzytone";t.textContent=p.tone;row.appendChild(t)}
+  box.appendChild(row)});
+ $("bzynote").textContent=p.note}
 function bShow(){const q=bquiz,item=q.items[q.i];
  $("bdone").hidden=true;$("bmain").hidden=false;$("bexplain").textContent="";bBtns([]);
  $("bprog").textContent="南一 部首測驗 · 第 "+(q.i+1)+" / "+q.items.length+" 題（第"+item.lesson+"課）";
- $("bchar").textContent=item.ch;$("bzy").textContent=item.zy;
+ $("bchar").textContent=item.ch;bRenderZy(item.zy);
  const box=$("bopts");box.innerHTML="";
  item.options.forEach((opt,idx)=>{const b=document.createElement("button");
   b.textContent=opt.label;b.onclick=()=>bAnswer(idx);box.appendChild(b)})}
