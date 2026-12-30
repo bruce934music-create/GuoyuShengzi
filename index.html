@@ -74,13 +74,63 @@ body.bquizzing>#bquiz{display:block!important}
 .bexplain{font-size:21px;line-height:1.7;margin:16px auto 0;max-width:520px;min-height:36px}
 .bsrc{color:#829ab1;font-size:13px;line-height:1.8;margin-top:26px}
 @media(max-width:480px){.bopts{grid-template-columns:1fr 1fr;gap:10px}.bopts button{font-size:23px;min-height:66px}.bchar{font-size:92px}.bzy{width:54px;min-height:106px}.bzysym{width:31px;font-size:27px}.bzytone,.bzylight{font-size:20px}}
+
+/* 圈詞練習單（南一，注音填空版）：題庫同生字測驗 QWORDS 189 詞。
+   挖空字只給注音；認讀字比照測驗顯示國字（格內預填）。
+   練習單畫面不出現課名（課名含答案字），選課選單只寫第幾課。 */
+#worksheet{display:none;max-width:900px;margin:0 auto;padding:24px 20px 48px}
+body.worksheeting>*{display:none!important}
+body.worksheeting>#worksheet{display:block!important}
+.wsControls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;margin:14px 0 6px}
+.wsControls label{color:#486581;font-size:15px;display:flex;gap:6px;align-items:center}
+.wsControls select{font-size:16px;padding:7px 10px;border:2px solid #bcccdc;border-radius:999px;background:#fff;color:#243b53}
+.wsControls input[type=checkbox]{width:18px;height:18px}
+.wsSheet{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(36,59,83,.10);padding:26px 28px 30px;margin-top:14px}
+.wsSheet h2{text-align:center;margin:0;font-size:26px;letter-spacing:2px}
+.wsMeta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#486581;margin:14px 2px 4px;font-size:15px}
+.wsHint{text-align:center;color:#627d98;line-height:1.7;margin:6px 0 16px}
+.wsGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+.wsItem{display:flex;align-items:flex-end;gap:8px}
+.wsNo{color:#627d98;font-size:15px;width:26px;text-align:right;padding-bottom:18px;flex:none}
+.wsCells{display:flex;gap:6px}
+.wsCell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.wsZy{color:#b7791f;font-weight:700;font-size:17px;line-height:1.2;min-height:21px;white-space:nowrap}
+.wsBox{width:62px;height:62px;border:2px solid #829ab1;border-radius:6px;background:#fff;position:relative;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:#243b53}
+.wsBox::before,.wsBox::after{content:"";position:absolute;background:transparent}
+.wsBox::before{left:50%;top:0;bottom:0;border-left:1px dashed #d9e2ec}
+.wsBox::after{top:50%;left:0;right:0;border-top:1px dashed #d9e2ec}
+.wsBox.rec{background:#f0f7ff}
+.wsBox .wsGiven{position:relative;z-index:1}
+.wsAnswers{margin-top:22px;border-top:2px dashed #bcccdc;padding-top:16px}
+.wsAnswers h3{text-align:center;margin:0 0 12px;font-size:20px}
+.wsAnsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;font-size:19px}
+.wsAnsGrid div{white-space:nowrap}
+@media(max-width:640px){.wsGrid{grid-template-columns:1fr;gap:14px}.wsSheet{padding:20px 14px 24px}
+ .wsBox{width:58px;height:58px;font-size:36px}.wsAnsGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:402px){.wsBox{width:54px;height:54px}.wsZy{font-size:15px}}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+ body.worksheeting{background:#fff}
+ body.worksheeting>*{display:none!important}
+ body.worksheeting>#worksheet{display:block!important;max-width:none;padding:0}
+ body.worksheeting .wsControls,body.worksheeting .wsNoPrint{display:none!important}
+ body.worksheeting .sheet{display:none!important}
+ .wsSheet{box-shadow:none;border-radius:0;padding:0;margin:0}
+ .wsSheet h2{font-size:22pt}
+ .wsGrid{gap:4mm 10mm}
+ .wsBox{width:14mm;height:14mm;font-size:26pt;border-color:#666;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .wsZy{font-size:12pt;color:#000}
+ .wsItem{break-inside:avoid}
+ .wsAnswers{break-before:page;border-top:none;margin-top:0}
+ .wsAnsGrid{font-size:14pt;gap:4mm 8mm}
+}
 </style></head><body>
 <header><h1>🌟 國語生字學習站</h1>
 <div class="sub">二年級上學期 · 南一／康軒／翰林（115 學年度）</div>
 <div class="badge">36 課生字已核對上線；南一第 1–12 課注音已核對顯示，生字測驗先開放南一版（只給注音、全畫面不顯示國字，寫完才揭曉）；課文導讀已上 14 課（南一 8 課、翰林 6 課），其餘 22 課待補</div></header>
 <div class="bar" id="publishers"><span class="label">版本</span></div>
 <div class="bar" id="lessons"><span class="label">課次</span></div>
-<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startHardQuiz">⭐ 還不熟重出題</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button id="startBushou">🧩 部首測驗（南一）</button><button onclick="window.print()">🖨️ 列印練習單</button></div>
+<div class="bar"><button id="onlyHard">⭐ 只看還不熟</button><button id="startHardQuiz">⭐ 還不熟重出題</button><button id="startQuiz">✏️ 生字測驗（南一）</button><button id="startBushou">🧩 部首測驗（南一）</button><button id="startWorksheet">📝 圈詞練習單（南一）</button><button onclick="window.print()">🖨️ 生字描寫單</button></div>
 <div class="bushouHint">🧩 部首測驗範圍：南一二上 12 課生字（不含認讀字）216 字、89 種部首</div>
 <div class="empty" id="hardMsg" hidden></div>
 <h2 class="lessonTitle" id="lessonTitle"></h2>
@@ -130,6 +180,20 @@ body.bquizzing>#bquiz{display:block!important}
 </div>
 <div class="qbtns"><button id="bexit">離開部首測驗</button></div>
 <p class="bsrc">部首資料來源：教育部《重編國語辭典修訂本》（版本編號 dict_revised_2015_20260929），CC BY-ND 3.0 臺灣；部首與注音欄位照錄不改寫。範圍：南一二上 12 課生字（不含認讀字）216 字、89 種部首。</p>
+</section>
+<section id="worksheet" aria-label="圈詞練習單">
+<div style="text-align:center"><span class="bmode">📝 圈詞練習單（南一）· 看注音，填國字</span></div>
+<p class="qnote" style="text-align:center">用生字測驗的圈詞題庫出題：空格上方是注音，請在格子裡寫出國字；認讀字已先寫好，不用填。選好課次和題數後按「列印這張」；答案預設不印，需要時勾選「列印附答案頁」，答案會印在另一頁。</p>
+<div class="wsControls">
+<label>課次 <select id="wsLesson"></select></label>
+<label>題數 <select id="wsCount"><option value="0">全部（本課）</option><option value="10">10 題</option><option value="15">15 題</option></select></label>
+<button id="wsShuffle">🔀 換一組</button>
+<button id="wsToggleAns">👀 顯示答案</button>
+<label><input type="checkbox" id="wsPrintAns"> 列印附答案頁</label>
+<button id="wsPrint">🖨️ 列印這張</button>
+<button id="wsExit">離開練習單</button>
+</div>
+<div class="wsSheet" id="wsSheet"></div>
 </section>
 <script>
 const DATA={"南一": [["打招呼", "呼白雲柔前游噴美麗柱試吸用力哇又第功", ""], ["爬梯子", "爬梯紙條線像身生迫及待站沿頂格哪才最", ""], ["勇氣樹", "勇教室棵葉克服害怕努完事倒時黑低聲故", "跌騎"], ["一天的時間", "塊圓形芝麻餅咬飯做課洗澡拾整包遊戲剩", ""], ["小書蟲", "蟲森動物王坐午停座急百科全原從此管種", "橋圖館"], ["從自己開始", "自己沙撿垃圾眼膠對牠安吧如該留便減少", "灘塑"], ["等兔子來撞樹", "等兔撞農夫夏剛趕路幸運以耕守夜晚北搖", ""], ["角和腳", "角腳渴鹿喝影意卻獅追被枝掙脫速度直救", "瘦嚇"], ["赤腳國王", "赤國熱宮涼踩毯暖馬壞難定更隨主法於舒", "燙蹺"], ["去農場玩", "群靜抬非趣近堆棉遠景忽聽揮慢依捨放假", ""], ["幸福湯圓", "湯今至妹升陽因期盯米團粉南黃真呵接牛", "糯變"], ["到野外上課", "野本模型蜜蜂蝴蝶飛活圖筆料湖調迷逛兒", "盤"]], "康軒": [["新學年新希望", "年希望坐位本淡書老師以為故用力只現還", "聲矮"], ["一起做早餐", "全蛋煎圓番茄切輪司夾吐中方城堡接畫臉", "餐醬"], ["走過小巷", "巷叔貓屋捧蝴蝶忙娶娘黃筆打扮樣越美麗", "牆模"], ["運動會", "運動飄熱鬧舞哇往容步汗腳協聲河氣最可", "賽拔"], ["坐竹籃船", "竹籃鄉南暑假帶等跨划吹邊叫原近捕活識", "碗轉"], ["小鎮的柿餅節", "鎮餅節因此進排遠色愛月乾甜客買親如意", "柿埔"], ["國王的新衣裳", "衣胖針簡單聰明臣敢東西直棒街滿眼哪思", "裳慌"], ["「聰明」的小熊", "渴烏喝瓶法森林物旅行午裝許石難忘哈但", "熊鴉"], ["大象有多重?", "象操粗腿柱砍幾部搖沖首牽沉少沿然紀竟", "曹秤"], ["新年快樂", "雪梨夜卻冷冬臺季相反煙火待雖春貨期飯", "灣綻"], ["遠方來的黑皮", "皮具飛者洋寒北嘴伸飽沙急服站翅膀充念", "戴扁"], ["我愛冬天", "灰涼牠鼓絡欣發居冒冰圍咪幸團聚愉鍋妙", "聊"]], "翰林": [["我的心情", "候颳冷躲閃電難烏雲密布盆充滿放晴現虹", "傾麗"], ["彩色的天空", "老師新希望卻始緊因為知道怎消失習最掛", "轉熟辦舞"], ["國王做新衣", "國王喜歡穿只件點改領越設計發方法分享", "臣袖驚讓"], ["水草下的呱呱", "呱聞聲猜蛙別靠近抓如果乖腦袋瓜證明頂", "影蝦蟆擔"], ["沙灘上的畫", "沙灘海邊退遠螃蟹愛注夕腳丫橫留印挖麗", ""], ["草叢裡的星星", "月奶晚飯散屋竹林頭溪旁暗眼睛那聚成顆", "叢盡"], ["不一樣的美食", "樣食郊活奇筒香味便當盒客清節保平安南", "祖艾粄捲"], ["美食分享日", "介圓形白紙米變軟搶材蝦線各種菜接聽更", "紹舉"], ["好味道", "黃沖澡蘿蔔哪粒熱浴蒸胖名苔蛋蔬通細淡", "黏飄"], ["加加減減", "減表讀認識謎答搖百嘴哥數題趕突異口對", "嘟"], ["奇怪的門", "怪門扇立刻閒馬闖耳主播報力竟巴東西底", "慌仔擠妖"], ["詠鵝", "念曲項浮掌撥波詩作首指伸脖身體隻倒肚", "詠鵝歲翻"]]};
@@ -389,6 +453,68 @@ function bStart(){const seed=(Date.now()%2147483647)>>>0;
 function bExit(){bquiz=null;document.body.classList.remove("bquizzing");document.title=origTitle;render()}
 $("startBushou").onclick=bStart;
 $("bexit").onclick=bExit;$("bexit2").onclick=bExit;$("bagain").onclick=bStart;
+
+
+/*WORKSHEET-LOGIC-START*/
+// 圈詞練習單（南一，注音填空版）：直接用生字測驗題庫 QWORDS（189 詞），
+// 挖空規則同測驗 qCells：認讀字顯示國字，其餘字只給注音、格子留空。
+// 不洩答案：練習單標題與選課選單只寫「第幾課」、不寫課名（課名含答案字）；
+// 答案區只在按「顯示答案」或勾「列印附答案頁」時才產生，預設畫面與列印都沒有答案國字。
+let wsItems=[],wsShowAns=false;
+function wsLessonItems(li){return QWORDS[li].map(([word,zy])=>({word,zy,lesson:li}))}
+function wsPick(){
+ const li=Number($("wsLesson").value),want=Number($("wsCount").value);
+ const all=wsLessonItems(li);
+ wsItems=(want&&want<all.length)?qShuffle(all).slice(0,want):all;
+ wsRender();
+}
+function wsRender(){
+ const li=Number($("wsLesson").value);
+ const withAns=wsShowAns||$("wsPrintAns").checked;
+ let h='<h2>南一 第'+(li+1)+'課 圈詞練習單</h2>'
+  +'<div class="wsMeta"><span>姓名：＿＿＿＿＿＿</span><span>日期：＿＿月＿＿日</span><span>共 '+wsItems.length+' 題</span></div>'
+  +'<p class="wsHint">看空格上方的注音，在格子裡寫出國字。已經寫好的字不用填。</p>'
+  +'<div class="wsGrid">';
+ wsItems.forEach((item,i)=>{
+  h+='<div class="wsItem"><div class="wsNo">'+(i+1)+'.</div><div class="wsCells">';
+  qCells(item).forEach(c=>{
+   h+='<div class="wsCell"><div class="wsZy">'+qZyDisplay(c.zy)+'</div>'
+     +'<div class="wsBox'+(c.rec?' rec':'')+'">'+(c.rec?'<span class="wsGiven">'+c.ch+'</span>':'')+'</div></div>';
+  });
+  h+='</div></div>';
+ });
+ h+='</div>';
+ if(withAns){
+  h+='<div class="wsAnswers"><h3>答案（南一 第'+(li+1)+'課）</h3><div class="wsAnsGrid">'
+   +wsItems.map((item,i)=>'<div>'+(i+1)+'. '+item.word+'</div>').join("")
+   +'</div></div>';
+ }
+ $("wsSheet").innerHTML=h;
+ $("wsToggleAns").textContent=wsShowAns?"🙈 隱藏答案":"👀 顯示答案";
+}
+function wsStart(){
+ const sel=$("wsLesson");
+ if(!sel.options.length){
+  QWORDS.forEach((words,li)=>{
+   const o=document.createElement("option");o.value=li;
+   o.textContent="第"+(li+1)+"課（共 "+words.length+" 詞）";sel.appendChild(o);
+  });
+ }
+ sel.value=(publisher==="南一")?lessonIdx:0;
+ $("wsCount").value="0";wsShowAns=false;$("wsPrintAns").checked=false;
+ document.body.classList.add("worksheeting");document.title="圈詞練習單（南一）";
+ wsPick();
+}
+function wsExit(){document.body.classList.remove("worksheeting");document.title=origTitle;publisher="南一";lessonIdx=Number($("wsLesson").value);render()}
+$("startWorksheet").onclick=wsStart;
+$("wsLesson").onchange=wsPick;
+$("wsCount").onchange=wsPick;
+$("wsShuffle").onclick=()=>{wsItems=qShuffle(wsItems);wsRender()};
+$("wsToggleAns").onclick=()=>{wsShowAns=!wsShowAns;wsRender()};
+$("wsPrintAns").onchange=wsRender;
+$("wsPrint").onclick=()=>window.print();
+$("wsExit").onclick=wsExit;
+/*WORKSHEET-LOGIC-END*/
 
 render();
 </script></body></html>
